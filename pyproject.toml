@@ -58,6 +58,8 @@ select = [
 [tool.ruff.lint.per-file-ignores]
 # テストの関数名は日本語で書いており、長くなる。
 "**/tests/*" = ["E501"]
+# Kaggle に送るノートのセルの本文。送ったノートと同じ形を保つため、行を折り返さない。
+"kaggle/gemma-4-developer-agent/src/**/*_cells.py" = ["E501"]
 
 [tool.ruff.lint.isort]
 # このリポジトリ内のパッケージを「自分のもの」として区別し、
