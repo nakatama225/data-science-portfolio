@@ -26,3 +26,9 @@ V5_DIR: Final = UPSTREAM_DIR / "budget-fit-single-agent-v5"
 
 提出した設定の元である。
 """
+
+DIST_DIR: Final = PROJECT_ROOT / "dist"
+"""作った zip の置き場。
+
+作り直せるものなので、リポジトリの .gitignore で管理の対象から外している。
+"""
