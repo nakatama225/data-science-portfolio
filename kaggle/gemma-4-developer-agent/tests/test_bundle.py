@@ -1,12 +1,14 @@
 """`bundle` のテスト。設定一式の読み込みと、中身のハッシュ（files_sha256）を検査する。
 
-守るものは2つある。
+守るものは3つある。
 
 1. 公開ノートの版5の4ファイルの控えから求めた値が、版5をそのまま zip にして提出した
    ときの値と一致すること。控えが1バイトでも変わっても、ハッシュの求め方が変わっても、
    この一致が崩れる
 2. 設定一式に入れてはいけないもの（.DS_Store、シンボリックリンク、UTF-8 で読めない
    ファイル）を、黙って入れたり読み飛ばしたりしないこと
+3. 版5に1行を追加して作った設定が、その設定を zip にして提出したときの中身と一致する
+   こと。追加する文・位置・改行が1つでも違えば、この一致が崩れる
 """
 
 from __future__ import annotations
@@ -16,7 +18,14 @@ from pathlib import Path
 
 import pytest
 
-from gemma_4_developer_agent.bundle import V5_FILES_SHA256, files_sha256, read_bundle
+from gemma_4_developer_agent.bundle import (
+    ANCHOR,
+    RETRY_LINE,
+    V5_FILES_SHA256,
+    files_sha256,
+    read_bundle,
+    with_retry_line,
+)
 from gemma_4_developer_agent.config import V5_DIR
 
 SUBMITTED_V5_SHA256 = "c9829b6ac7093a028a7001fe180a41c6d0dd24beb04b7edfeb75575c55003364"
@@ -25,6 +34,14 @@ SUBMITTED_V5_SHA256 = "c9829b6ac7093a028a7001fe180a41c6d0dd24beb04b7edfeb75575c5
 提出した zip から取り出した中身で求めた値で、upstream/ の控えとは別の出典である。
 モジュールの定数を import して期待値にすると、定数と実装が同じ誤りを持っても通るので、
 テストの側に値を書いている。
+"""
+
+SUBMITTED_RETRY_LINE_SHA256 = (
+    "e80d2651b8651facd664026245d21848470cccd85f16889b9741c894396046a8"
+)
+"""版5の system.md に1行を追加した設定を、zip にして Kaggle に提出したときの files_sha256。
+
+上の値と同じく、提出した zip から取り出した中身で求めた値である。
 """
 
 V5_NAMES = [
@@ -185,3 +202,82 @@ def test_無いフォルダを渡したら例外を送出する(tmp_path: Path) 
     assert not missing.exists()
     with pytest.raises(FileNotFoundError):
         read_bundle(missing)
+
+
+def test_1行を追加した設定のハッシュは_提出した設定の値と一致する() -> None:
+    """追加する文・位置・改行の誤りで、提出した設定と違うものを作るのを防ぐ。"""
+    changed = with_retry_line(read_bundle(V5_DIR))
+
+    # 対照：追加する前の設定は、版5の値のままである。
+    assert files_sha256(read_bundle(V5_DIR)) == SUBMITTED_V5_SHA256
+    assert files_sha256(changed) == SUBMITTED_RETRY_LINE_SHA256
+
+
+def test_追加する1行は2節の最後の行の直後に入り_ほかの行は変えない() -> None:
+    """1行を追加する位置と、ほかの行を変えないことを、行の単位で確認する。
+
+    ハッシュの一致だけでは、違ったときにどこが違うのかが分からないので、行で比べる。
+    """
+    files = read_bundle(V5_DIR)
+    before = files["prompts/system.md"].splitlines()
+    after = with_retry_line(files)["prompts/system.md"].splitlines()
+
+    assert len(after) == len(before) + 1
+    index = after.index(RETRY_LINE)
+    assert after[:index] + after[index + 1 :] == before
+    # 直前は2節の最後の行、直後は空行と3節の見出し。
+    assert after[index - 1] == ANCHOR.rstrip("\n")
+    assert after[index + 1] == ""
+    assert after[index + 2].startswith("### 3.")
+    # 前提：版5の system.md には、追加する1行がまだ無い。
+    assert RETRY_LINE not in before
+
+
+def test_system_md以外の3ファイルは変えない() -> None:
+    """1行の追加が、ほかのファイルの中身に及ぶのを防ぐ。"""
+    files = read_bundle(V5_DIR)
+    changed = with_retry_line(files)
+
+    assert list(changed) == list(files)
+    assert [name for name in files if changed[name] != files[name]] == [
+        "prompts/system.md"
+    ]
+
+
+def test_目印の行が無ければ追加せずに例外を送出する() -> None:
+    """目印の無い system.md の末尾などに追加して、提出した設定と違うものを作るのを防ぐ。"""
+    files = {"agent.yaml": "name: a\n", "prompts/system.md": "## Workflow\n"}
+
+    with pytest.raises(ValueError, match="0 個"):
+        with_retry_line(files)
+
+
+def test_目印の行が2つあれば追加せずに例外を送出する() -> None:
+    """2か所に追加して、提出した設定と違うものを作るのを防ぐ。"""
+    files = {"agent.yaml": "name: a\n", "prompts/system.md": ANCHOR + "\n" + ANCHOR}
+
+    # 前提：目印の行は実際に2つある。
+    assert files["prompts/system.md"].count(ANCHOR) == 2
+    with pytest.raises(ValueError, match="2 個"):
+        with_retry_line(files)
+
+
+def test_system_mdが無い設定一式は例外を送出する() -> None:
+    """1行を追加できない設定一式を、黙ってそのまま返すのを防ぐ。"""
+    files = {"agent.yaml": "name: a\n"}
+
+    with pytest.raises(KeyError, match="prompts/system.md"):
+        with_retry_line(files)
+
+
+def test_元の辞書を書き換えない() -> None:
+    """版5の設定と1行を追加した設定を並べて使うときに、版5の側が変わるのを防ぐ。"""
+    files = read_bundle(V5_DIR)
+    before = dict(files)
+
+    changed = with_retry_line(files)
+
+    assert files == before
+    assert files_sha256(files) == SUBMITTED_V5_SHA256
+    # 対照：返した辞書のほうは変わっている。
+    assert changed != files
