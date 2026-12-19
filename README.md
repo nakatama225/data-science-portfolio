@@ -91,6 +91,20 @@ cp -r kaggle/_template kaggle/<コンペ名>
 追加したら、最上位の `pyproject.toml` の `[tool.uv.workspace] members` に
 そのディレクトリを書き加える。
 
+## ライセンス
+
+このリポジトリのコードと文書は、Apache License 2.0 で公開する。全文は [LICENSE](LICENSE) に置いた。
+
+次のものは、このライセンスの対象に含めない。それぞれ、元の提供者が定めた条件に従う。
+
+- 講座の課題として作ったもの（[coursework](coursework/) と、[ibm-capstone-spacex](ibm-capstone-spacex/) の
+  `notebooks/`・`reports/`）のうち、講座が配布した教材に由来する部分（課題文、雛形のコード、画像など）
+- 外部から取得したデータと、それを加工したデータ（`ibm-capstone-spacex/data/`）。取得元は
+  [ibm-capstone-spacex の README](ibm-capstone-spacex/README.md) に書いている
+- ノートブックの出力に埋め込まれた、可視化のライブラリのコード
+- 他の作者が公開したノートブックなど。作者とライセンスは、[kaggle](kaggle/) の各ディレクトリの
+  README の「出典とライセンス」に書いている
+
 ## 帰属
 
 分析・実装の一部は AI コーディングアシスタントとの共同作業で進めており、
