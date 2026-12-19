@@ -12,17 +12,18 @@ name = "data-science-portfolio"
 version = "0.1.0"
 description = "データ分析プロジェクトをまとめたリポジトリ"
 requires-python = ">=3.11"
-dependencies = ["spacex-capstone"]
+dependencies = ["spacex-capstone", "gemma-4-developer-agent"]
 
 [tool.uv]
 # この親自体はライブラリではなく、まとめ役なのでビルドしない。
 package = false
 
 [tool.uv.workspace]
-members = ["ibm-capstone-spacex"]
+members = ["ibm-capstone-spacex", "kaggle/gemma-4-developer-agent"]
 
 [tool.uv.sources]
 spacex-capstone = { workspace = true }
+gemma-4-developer-agent = { workspace = true }
 
 [dependency-groups]
 # 開発時にだけ使う道具。配布物には含まれない。
@@ -57,7 +58,7 @@ select = [
 [tool.ruff.lint.isort]
 # このリポジトリ内のパッケージを「自分のもの」として区別し、
 # 外部ライブラリとは別の塊に並べる。どこまでが自作かが一目で分かる。
-known-first-party = ["spacex_capstone"]
+known-first-party = ["spacex_capstone", "gemma_4_developer_agent"]
 
 # --- テストの設定 -----------------------------------------------------------
 
