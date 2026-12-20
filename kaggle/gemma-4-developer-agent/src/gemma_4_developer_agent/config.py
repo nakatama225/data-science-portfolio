@@ -1,0 +1,34 @@
+"""プロジェクトの中のファイルの置き場所。
+
+置き場所をモジュールごとに書くと、フォルダを移動したときに片方だけを修正して、
+モジュールどうしで置き場所が一致しなくなる。そのため1か所に集めている。
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Final
+
+PROJECT_ROOT: Final = Path(__file__).resolve().parents[2]
+"""このファイルから見たプロジェクトの最上位のフォルダ。
+
+`src/gemma_4_developer_agent/config.py` から2階層上がると
+`kaggle/gemma-4-developer-agent/` に着く。実行時の作業フォルダに依存しないよう、
+ファイル自身の位置を起点にしている。uv のワークスペースはこのパッケージを編集可能な形
+（editable）で入れるので、`__file__` はリポジトリの中のこのファイルを指す。
+"""
+
+UPSTREAM_DIR: Final = PROJECT_ROOT / "upstream"
+"""元にした公開ノートの控えの置き場。手を加えずに置き、書き方の検査からも外している。"""
+
+V5_DIR: Final = UPSTREAM_DIR / "budget-fit-single-agent-v5"
+"""公開ノート「Gemma 4 Agent: Budget-Fit Single Agent」の版5の設定4ファイルの控え。
+
+提出した設定の元である。
+"""
+
+DIST_DIR: Final = PROJECT_ROOT / "dist"
+"""作った zip の置き場。
+
+作り直せるものなので、リポジトリの .gitignore で管理の対象から外している。
+"""

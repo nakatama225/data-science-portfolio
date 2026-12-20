@@ -39,7 +39,11 @@ target-version = "py311"
 # 課題に取り組んだときの記録として当時のまま保存しているものなので、
 # 今の書き方に合わせて直すと、記録としての価値が失われる。
 # 保守する対象は src/ に切り出したほうであり、そちらは検査する。
-extend-exclude = ["**/notebooks/**"]
+extend-exclude = [
+    "**/notebooks/**",
+    # 元にした公開ノートの控え。手を加えずに置いているので、書き方の検査をかけない。
+    "kaggle/gemma-4-developer-agent/upstream/**",
+]
 
 [tool.ruff.lint]
 select = [
@@ -66,6 +70,7 @@ known-first-party = ["spacex_capstone", "gemma_4_developer_agent"]
 testpaths = [
     "ibm-capstone-spacex/tests",
     "kaggle/deep-past-initiative-machine-translation/tests",
+    "kaggle/gemma-4-developer-agent/tests",
 ]
 pythonpath = ["ibm-capstone-spacex"]
 addopts = "-q --strict-markers"
