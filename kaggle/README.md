@@ -7,6 +7,7 @@ Kaggle コンペティションへの参加記録と提出物。
 | コンペ | 順位 / スコア | 内容 |
 |---|---|---|
 | [Deep Past Challenge - Translate Akkadian to English](deep-past-initiative-machine-translation/) | 276 位 / 2,674 チーム（35.8478） | アッカド語の翻字を英語に訳す。2つの ByT5 の訳の候補から、最小ベイズリスク（MBR）で1つを選ぶ推論。最終順位の元になった公開ノートブックのコードに、日本語の説明を付けた |
+| [Gemma 4 Developer Agent](gemma-4-developer-agent/) | 1,966 位 / 7,142 チーム（0.15） | Gemma 4 を、実際のソフトウェアの不具合や要望（issue）の修正案を作るエージェントにする。提出したエージェントの設定と、提出の部品を、作った順に追加している途中 |
 
 ## ディレクトリの作り方
 
