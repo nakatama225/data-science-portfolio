@@ -27,10 +27,22 @@ V5_DIR: Final = UPSTREAM_DIR / "budget-fit-single-agent-v5"
 提出した設定の元である。
 """
 
+LOCAL_EVAL_UPSTREAM: Final = UPSTREAM_DIR / "gemma-4-agent-run-your-agent-locally.ipynb"
+"""公開ノート「Gemma 4 Agent: Run Your Agent Locally」の版4の控え。
+
+手元評価のノートの元である。
+"""
+
 DIST_DIR: Final = PROJECT_ROOT / "dist"
-"""作った zip の置き場。
+"""作った zip と Kaggle のノートの置き場。
 
 作り直せるものなので、リポジトリの .gitignore で管理の対象から外している。
+"""
+
+KERNELS_DIR: Final = DIST_DIR / "kernels"
+"""作った Kaggle のノートの置き場。
+
+ノートごとに、ノートの名前（slug）のフォルダを作る。
 """
 
 DATA_DIR: Final = PROJECT_ROOT / "data"
