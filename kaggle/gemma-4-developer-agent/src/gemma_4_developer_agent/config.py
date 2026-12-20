@@ -32,3 +32,13 @@ DIST_DIR: Final = PROJECT_ROOT / "dist"
 
 作り直せるものなので、リポジトリの .gitignore で管理の対象から外している。
 """
+
+DATA_DIR: Final = PROJECT_ROOT / "data"
+"""手元だけで使うファイルの置き場（提出の記録と、提出した zip の控え）。
+
+提出の記録には提出ごとの点が入るので、リポジトリの .gitignore で管理の対象から
+外している。
+"""
+
+COMPETITION: Final = "gemma-4-developer-agent"
+"""kaggle の CLI に渡すコンペの名前（コンペのページの URL の末尾）。"""
